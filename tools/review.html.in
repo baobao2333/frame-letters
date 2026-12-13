@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob: 'self' file:; base-uri 'none'; form-action 'none'">
+<title>镜间来信 · Frame Letters</title>
+<style>
+:root{color-scheme:dark;--paper:#f4f2ea;--edge:#373642;--acid:#e3fd86;--lilac:#cbb4ff;--mute:#b3b1bd}
+*{box-sizing:border-box}
+body{background:#141419;color:var(--paper);margin:auto;padding:0 4vw 4rem;max-width:1460px;font:16px/1.6 system-ui,sans-serif}
+header,nav,.row,.tools,.brand,label.pick{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--edge);padding:18px 0}
+.brand{font-weight:700;letter-spacing:.04em}
+.mark{height:20px;width:23px;transform:skew(-18deg);background:linear-gradient(90deg,var(--acid) 29%,transparent 29% 38%,var(--acid) 38% 64%,transparent 64% 73%,var(--acid) 73%)}
+small,.time,#count,.num,header aside{font:12px/1.5 ui-monospace,monospace;color:var(--mute);letter-spacing:.05em}
+header aside{overflow-wrap:anywhere;text-align:right}
+nav{margin:22px 0 16px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,3vw,40px);letter-spacing:-.03em;line-height:1.3;overflow-wrap:anywhere}
+h2{font-size:16px}
+button,.pick,textarea{font:inherit;color:inherit}
+button,.pick{cursor:pointer;transition:background .15s}
+button,.row .pick,.tools label{border:1px solid var(--edge);background:#222129;border-radius:7px;padding:7px 13px;font-size:14px}
+button:hover,.pick:hover{background:#373642}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible,.pick:focus-within{outline:2px solid var(--lilac);outline-offset:3px}
+.tools{justify-content:start;flex-wrap:wrap;gap:7px}
+.tools label{display:flex;gap:5px;align-items:center;cursor:pointer}
+input{accent-color:var(--acid)}
+#count{color:var(--acid);display:block;margin-bottom:5px}
+.films,.desk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{--accent:var(--acid);background:#202027;border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+article+article{--accent:var(--lilac)}
+article .row{padding:10px 12px;flex-wrap:wrap}
+.play,.badge{background:var(--accent);color:#15151a;font-weight:700}
+.play:hover{background:white}
+.badge{padding:0 8px;border-radius:5px}
+.time{flex:auto;text-align:right;letter-spacing:0}
+.pick{position:relative;max-width:74%;padding:3px 8px!important;font-size:13px!important}
+.pick span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+video{background:#0f0f13;display:block;width:100%;aspect-ratio:16/9;object-fit:contain}
+.status{font-size:12px;color:var(--mute);flex:1;text-align:right}
+.desk{grid-template-columns:minmax(190px,1fr) minmax(0,2.2fr);margin-top:24px;gap:30px}
+#list{max-height:420px;overflow:auto}
+#list button{display:flex;align-items:baseline;gap:14px;width:100%;background:transparent;text-align:left;border:0;border-top:1px solid var(--edge);border-radius:0;padding:12px 6px;font-size:15px;overflow-wrap:anywhere}
+#list button[aria-current=true],#list button:hover{color:var(--acid);background:#23251f}
+.num{color:inherit;white-space:nowrap}
+#question{font-size:clamp(18px,2vw,25px);line-height:1.4;margin:5px 0 12px;font-weight:600}
+#question,#decision,#experiment{white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{resize:vertical;display:block;width:100%;background:#202027;border:1px solid var(--edge);border-radius:8px;min-height:82px;margin:10px 0;padding:12px}
+details{border-block:1px solid var(--edge);padding:12px 0;margin:16px 0}
+summary{cursor:pointer;color:var(--lilac)}
+details p{margin:7px 0 12px}
+details h2{margin-top:12px}
+@media(max-width:760px){
+ body{padding:0 14px 28px}.desk{grid-template-columns:1fr;gap:14px}
+ nav{align-items:flex-start;flex-direction:column;margin-top:16px}
+ .films{gap:8px}.time{font-size:11px;text-align:left;flex-basis:100%}
+ .pick{max-width:70%}article .row{gap:6px;padding:8px}.tools{gap:6px}
+ .status{text-align:left;flex-basis:100%}#list{max-height:140px}
+ .brand small{display:none}
+}
+@media(max-width:540px){.films{grid-template-columns:1fr}}
+</style>
+<header>
+ <div class="brand"><i class="mark"></i>镜间来信 <small>FRAME LETTERS</small></div>
+ <aside id="name"></aside>
+</header>
+<nav>
+ <div><span id="count"></span><h1 id="focus"></h1></div>
+ <div class="tools">
+  <button id="prev">← 上一处</button><button id="next">下一处 →</button>
+  <label><input type="checkbox" id="loop">循环此段</label>
+ </div>
+</nav>
+<div class="films"></div>
+<template id="film">
+ <article>
+  <div class="row">
+   <strong class="badge"></strong>
+   <label class="pick"><span>选择本地视频</span><input type="file" accept="video/*"></label>
+   <span class="time"></span>
+  </div>
+  <video controls playsinline preload="metadata"></video>
+  <div class="row">
+   <button class="play" disabled></button>
+   <span class="status" role="status">视频只在本机打开</span>
+  </div>
+ </article>
+</template>
+<div class="desk">
+ <div id="list" aria-label="审片顺序"></div>
+ <main>
+  <small>第一眼　/　FIRST LOOK</small>
+  <p id="question"></p>
+  <textarea id="note" placeholder="先写下你看到的、听到的，或者觉得不对劲的地方…" aria-label="我的回信"></textarea>
+  <div class="row"><small>离开前请导出，笔记仅留在当前页面。</small><button id="export">导出回信</button></div>
+  <details id="letter">
+    <summary>读导演的试验和取舍</summary>
+    <h2>试验</h2><p id="experiment"></p>
+    <h2>取舍</h2><p id="decision"></p>
+  </details>
+ </main>
+</div>
+<script type="application/json" id="project">/*PROJECT_DATA*/</script>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const project = JSON.parse(get("project").textContent);
+const cues = project.cues;
+const notes = cues.map(() => "");
+let current = 0;
+let dirty = false;
+get("name").textContent = project.name + "　 /　 OFFLINE";
+const pad = n => String(n).padStart(2,"0");
+function stamp(ms) {
+  return pad(Math.floor(ms/60000))+":"+pad(Math.floor(ms/1000)%60)+"."+String(ms%1000).padStart(3,"0");
+}
+function times(cue, i) { return cue.ranges[i].map(stamp).join(" – "); }
+
+function buildPlayer(i) {
+  const node = get("film").content.firstElementChild.cloneNode(true);
+  const find = selector => node.querySelector(selector);
+  const video = find("video");
+  const button = find("button");
+  const status = find(".status");
+  const key = i ? "B" : "A";
+  find(".badge").textContent = key;
+  find("input").setAttribute("aria-label", "选择视频 " + key);
+  let segment = false;
+  let animationId;
+  let objectURL;
+  const range = () => cues[current].ranges[i].map(ms => ms/1000);
+  const canSeek = () => video.seekable.length && video.seekable.end(video.seekable.length-1) > 0;
+  function stop() {
+    segment = false;
+    video.pause();
+    cancelAnimationFrame(animationId);
+    button.textContent = "▶　播放 " + key + " 段";
+  }
+  function reset() {
+    stop();
+    find(".time").textContent = times(cues[current], i);
+    button.disabled = true;
+    if (!video.readyState) return;
+    if (!canSeek()) {
+      status.textContent = "暂不能跳转，请点文件名选择本地视频";
+      return;
+    }
+    const [start,end] = range();
+    video.currentTime = Math.min(start,video.duration);
+    button.disabled = start >= video.duration;
+    status.textContent = button.disabled ? "起点超出片长" :
+      end > video.duration+.001 ? "终点超出片长，将在片尾停止" : "就绪";
+  }
+  function monitor() {
+    if (!segment || video.paused) return;
+    const [start, end] = range();
+    if (video.currentTime >= end || video.ended) {
+      if (!get("loop").checked) { stop(); return; }
+      video.currentTime = start;
+      if (video.paused) video.play().catch(failed);
+    }
+    animationId = requestAnimationFrame(monitor);
+  }
+  function failed(error) {
+    if (error.name === "AbortError") return;
+    stop();
+    status.textContent = "无法播放，请换用浏览器支持的文件";
+  }
+  function load(url,name) {
+    stop();
+    button.disabled = true;
+    status.textContent = "载入中…";
+    find(".pick span").textContent = name + "　↗";
+    video.src = url;
+  }
+  button.onclick = () => {
+    if (segment) { stop(); return; }
+    video.currentTime = range()[0];
+    segment = true;
+    button.textContent = "Ⅱ　停止 " + key + " 段";
+    video.play().catch(failed);
+  };
+  video.onplay = () => {
+    for (const other of document.querySelectorAll("video")) {
+      if (other !== video) other.pause();
+    }
+    if (segment) monitor();
+  };
+  video.onpause = () => {
+    if (video.ended && segment && get("loop").checked) {
+      video.currentTime = range()[0];
+      video.play().catch(failed);
+    } else if (video.paused) stop();
+  };
+  video.onloadedmetadata = reset;
+  video.oncanplay = () => {
+    if (button.disabled && canSeek() && video.paused && range()[0] < video.duration) reset();
+  };
+  video.onerror = () => {
+    stop();
+    button.disabled = true;
+    status.textContent = "未找到或不支持，请重新选片";
+  };
+  find("input").onchange = event => {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (objectURL) URL.revokeObjectURL(objectURL);
+    objectURL = URL.createObjectURL(file);
+    load(objectURL,file.name);
+  };
+  document.querySelector(".films").append(node);
+  if (project.players[i]) load(project.players[i], project.players[i]);
+  return reset;
+}
+
+const resets = [buildPlayer(0),buildPlayer(1)];
+const buttons = cues.map((cue,i) => {
+  const button = document.createElement("button");
+  const number = document.createElement("span");
+  number.className = "num";
+  number.textContent = stamp(cue.ranges[0][0]);
+  button.append(number,cue.focus);
+  button.onclick = () => select(i);
+  get("list").append(button);
+  return button;
+});
+function select(i) {
+  buttons[current].removeAttribute("aria-current");
+  current = i;
+  const cue = cues[i];
+  buttons[i].setAttribute("aria-current","true");
+  const list = get("list");
+  const top = buttons[i].getBoundingClientRect().top - list.getBoundingClientRect().top;
+  if (top < 0 || top + buttons[i].offsetHeight > list.clientHeight) list.scrollTop += top;
+  get("prev").disabled = i === 0;
+  get("next").disabled = i === cues.length - 1;
+  get("count").textContent = "SCREENING　 " + pad(i+1) + " / " + pad(cues.length);
+  get("letter").open = false;
+  for (const id of ["focus","question","experiment","decision"]) {
+    get(id).textContent = cue[id] || (id === "question" ? "你记住了什么？" : "待回信");
+  }
+  get("note").value = notes[i];
+  resets.forEach(reset => reset());
+}
+get("prev").onclick = () => select(current-1);
+get("next").onclick = () => select(current+1);
+get("note").oninput = event => {
+  notes[current] = event.target.value;
+  dirty = true;
+};
+window.addEventListener("beforeunload",event => {
+  if (dirty) { event.preventDefault(); event.returnValue = true; }
+});
+get("export").onclick = () => {
+  const lines = ["# 审片回信 · " + project.name, ""];
+  cues.forEach((cue,i) => {
+    lines.push("## " + cue.focus, "", "A　" + times(cue,0) + "　/　B　" + times(cue,1),
+               "", cue.question, "", notes[i] || "（未写）", "");
+  });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"}));
+  link.download = "reply.md";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  dirty = false;
+};
+select(0);
+</script>
+</html>

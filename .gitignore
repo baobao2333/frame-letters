@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.webm
+*.mkv
+.env
+.venv/
+projects/
+review.html
+!examples/ferry/A.mp4
+!examples/ferry/B.mp4
