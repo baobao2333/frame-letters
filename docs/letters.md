@@ -6,6 +6,7 @@
 
 ```text
 brief.md                         此时的题目与边界
+production.md                    按镜头问题选用的试拍方法与回看要点
 media/                           本地原片、样片和试帧
 rounds/r001/
     01-letter.md                 导演来信

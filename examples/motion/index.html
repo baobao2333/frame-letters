@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>末班 · Last Ferry</title>
+  <style>
+    body { margin: 0; background: #191831; }
+    #harbor {
+      position: relative; width: 960px; height: 540px; overflow: hidden;
+      background: linear-gradient(#ea6955 0%, #ff9a68 32%, #ffd195 63%);
+      color: #211937;
+    }
+    svg { position: absolute; inset: 0; }
+    h1 { position: absolute; inset: 51px 0 auto; margin: 0; text-align: center;
+      font: bold 142px/1.2 "Noto Sans SC", sans-serif; }
+    h1 span { display: inline-block; padding: 0 14px; }
+    #caption { position: absolute; top: 432px; width: 100%; text-align: center;
+      font: bold 22px/1.5 Georgia, serif; letter-spacing: 9px; text-indent: 9px; color: #ffd89b; }
+  </style>
+  <script src="./gsap.min.js"></script>
+</head>
+<body>
+  <div id="harbor" data-composition-id="harbor" data-start="0" data-duration="4"
+       data-width="960" data-height="540">
+    <svg viewBox="0 0 960 540" aria-hidden="true">
+      <circle id="sun" cx="480" cy="330" r="191" fill="#ffe496"/>
+      <path fill="#cb5860" d="M0 221 Q83 215 144 266 T320 315 L395 339 H0
+        M960 235 Q856 218 795 279 L680 311 L596 340 H960"/>
+      <path fill="#703657" d="M0 257 L80 277 L125 278 L185 306 L310 330 H0
+        M960 268 L902 277 L887 267 L857 289 L806 292 L764 310 L650 330 H960"/>
+      <path fill="#281f43" d="M0 314 H57 V277 H61 V314 H70 V286 H92 V314 H125 V299 H153 V314 H172
+        V320 H211 V326 H236 V332 H0 M960 305 H906 V296 H889 V311 H876 L871 246 H861 L856 312
+        H841 V307 H818 V318 H783 V321 H732 V327 H706 V334 H960"/>
+      <path fill="#ffe798" d="M861 255 H871 V263 H861Z M77 293 H85 V299 H77Z"/>
+      <path fill="#211937" d="M0 330 H960 V540 H0Z"/>
+      <g id="glints" stroke="#ff9866" stroke-linecap="round">
+        <path stroke-width="4" d="M295 334H660 M326 342H408 M421 342H618 M373 352H551 M568 352H594"/>
+        <path stroke-width="3" d="M406 365H508 M524 365H558 M396 379H428 M440 379H532 M445 392H491"/>
+        <path stroke-width="2" d="M467 407H507 M149 353H215 M768 349H840 M820 364H850 M257 383H287"/>
+      </g>
+      <g id="ferry" fill="#211937">
+        <path d="M405 314 H563 L546 334 H427 Z M429 315 V301 H518 V314
+          M450 301 V288 H506 V301 M457 288 V275 H469 V288 M489 288 V253 H492 V288"/>
+        <path d="M489 254 L461 260 L489 265Z" fill="#d93546"/>
+        <path stroke="#211937" stroke-width="2" d="M411 315L490 268L552 315" fill="none"/>
+        <path stroke="#ffe397" stroke-width="5" stroke-dasharray="7 5" d="M435 308H514 M475 295H504"/>
+        <path stroke="#ffe397" stroke-width="2" d="M373 333H425 M399 337H439"/>
+      </g>
+    </svg>
+    <h1><span>末</span><span>班</span></h1>
+    <div id="caption" lang="en">LAST FERRY</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.from("h1 span", { y: 24, opacity: 0, duration: 0.65, stagger: 0.16, ease: "power2.out" }, 0)
+      .fromTo("#ferry", { x: -136 }, { x: 184, duration: 4, ease: "power1.inOut" }, 0)
+      .to("#sun", { y: 32, duration: 4, ease: "none" }, 0)
+      .to("#glints", { scaleX: 0.72, transformOrigin: "50% 50%", duration: 4, ease: "none" }, 0)
+      .from("#caption", { opacity: 0, y: 8, duration: 0.65, ease: "power1.out" }, 1.15);
+    window.__timelines = window.__timelines || {};
+    window.__timelines.harbor = tl;
+  </script>
+</body>
+</html>

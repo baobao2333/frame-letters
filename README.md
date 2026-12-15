@@ -4,7 +4,7 @@
 
 一艘船开走了。摄影机跟船走，你听到甲板上有人跑。摄影机留在岸上，你才看见一个人赶晚了。两段片子里的脚步声完全相同。
 
-[下载离线放映包](https://github.com/baobao2333/frame-letters/releases/latest/download/frame-letters.zip)　·　[读创作手册](docs/playbook.md)　·　[给协作者写信](docs/letters.md)　·　[使用审片工具](docs/toolkit.md)
+[下载已发布的放映包](https://github.com/baobao2333/frame-letters/releases/latest/download/frame-letters.zip)　·　[读创作手册](docs/playbook.md)　·　[按需试拍](templates/production.md)　·　[给协作者写信](docs/letters.md)　·　[使用审片工具](docs/toolkit.md)
 
 ![原创短片《末班》在 8.2 秒的两个机位。同一声船铃，左边是船，右边是迟到的黄伞。](docs/screening.jpg)
 
@@ -23,6 +23,7 @@
 | 你现在手上有什么 | 可以从这里进入 |
 |---|---|
 | 一句话、一段采访、一首歌 | [十一节视频创作 SOP](docs/playbook.md) · 从举例里找愿望，从动作里找叙事 |
+| 表演、原画、运镜、道具交接或字幕总差一点 | [按问题选试拍方法](templates/production.md) · [逐格检查](docs/toolkit.md#cels) · [复用镜头与片名示例](examples/motion/README.md) |
 | 两个互不相让的想法 | [工作区通信方法和三封邀约](docs/letters.md) · 允许对方推翻导演构想 |
 | 一条剪得很顺却没打动你的片子 | [《末班》来信](examples/ferry/01-letter.md) → [示范长评](examples/ferry/02-reply.md) → [拍完的回信](examples/ferry/03-return.md) |
 | 一个让人认不出来的符号 | [从一颗茄子到半个分号](examples/world/README.md) · 真实改稿与带时间码的八处观察 |
@@ -31,7 +32,7 @@
 
 ## 给自己的片子开一间放映室
 
-想手写就复制模板。要生成页面，使用 Python 3.10 或更新版本，工具仅依赖标准库。
+想手写就复制模板。要生成页面，使用 Python 3.10 或更新版本，工具仅依赖标准库。要用新版试拍指南，请使用当前源码。已在仓库根目录时只需运行最后一行。
 
 ```sh
 git clone https://github.com/baobao2333/frame-letters.git
@@ -39,7 +40,11 @@ cd frame-letters
 python letters.py init "../My Film"
 ```
 
-填好 `../My Film/brief.md`，把来信放进 `rounds/r001`。在这轮的 `cues.csv` 表头下面写入一处值得重看的片段，例如下面这行。
+填好 `../My Film/brief.md`，把来信放进 `rounds/r001`。
+
+试拍时翻项目里的 `production.md`。按镜头需要拿一种方法，用同一段声音比较效果。新项目不会自动安装任何制作工具。已有项目可单独取 [这张指南](templates/production.md)，保留原来的开题与来信。
+
+有片可看时，在这轮的 `cues.csv` 表头下面写入一处值得重看的片段，例如下面这行。
 
 ```csv
 00:04.500,00:09,谁在画外,这一声脚步属于谁？,机位留在岸上。,,,

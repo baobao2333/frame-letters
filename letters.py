@@ -25,7 +25,7 @@ def new_round(root):
 
 def init(root):
     root.mkdir(parents=True, exist_ok=False)
-    for name in ("brief.md", "release.md"):
+    for name in ("brief.md", "production.md", "release.md"):
         shutil.copyfile(TEMPLATES / name, root / name)
     (root / "rounds").mkdir()
     (root / "media").mkdir()

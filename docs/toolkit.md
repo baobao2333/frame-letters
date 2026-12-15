@@ -12,7 +12,9 @@
 python letters.py init "../My Film"
 ```
 
-新建项目和 `rounds/r001`，包括开题、发布记录、三封信与空表。目标目录必须尚不存在。已有项目可以手动复制模板。在 `rounds/r001/cues.csv` 表头下面写入自己的片段。也可以直接替换为下表。
+新建项目和 `rounds/r001`，包括开题、[试拍指南](../templates/production.md)、发布记录、三封信与空表。目标目录必须尚不存在。已有项目可以单独复制 `templates/production.md` 到项目根目录，若有同名笔记则另存。`next` 只开新一轮，不刷新项目根目录里的文件。
+
+在 `rounds/r001/cues.csv` 表头下面写入自己的片段。也可以直接替换为下表。
 
 ```csv
 start,end,focus,question,experiment,decision,b_start,b_end
@@ -48,6 +50,23 @@ python letters.py board "../My Film/rounds/r001/cues.csv" -o "../My Film/rounds/
 
 表按书写顺序放映。整片可以排在局部之前，允许交叠、留白、回到更早的时刻。播放键从本段起点重新开始，循环只作用于分段播放。播放器自己的控制条可用于自由回看。两版独立播放，便于对照不同长度和两条声音。浏览器受解码和刷新时机影响，精确到帧的判断请回剪辑软件确认。
 
+<a id="cels"></a>
+## 选用逐格原画检查
+
+只在需要检查等分网格时运行 [check_cels.py](../tools/check_cels.py)。在制作环境里用 `python -m pip install Pillow` 安装图像库即可。工具不写回画稿。举例用透明底的 3 列 3 行半身画稿和绿底的 4 列 4 行全身画稿。
+
+```sh
+python tools/check_cels.py portraits.png --columns 3 --rows 3 --allow-edge bottom -o portraits.json
+python tools/check_cels.py jump.png --columns 4 --rows 4 --gutter 1 --green-gap 176 -o jump.json
+```
+
+- 默认取透明度大于零的像素。全不透明的画稿需要先提供带透明通道的抠图，绿幕可指定 `--green-gap` 排除 `G - max(R, B)` 大于等于该值的像素。176 只适用于这个例子。先检查绿色服饰和半透明边缘，对复杂底色用实际合成遮罩。
+- 列、行从 1 起，先横后纵。按原图尺寸等分并对共用边界取整。`--gutter 1` 表示每格四边各向内收 1 像素。`box` 是原图取样框，`bbox` 是格内有效像素框，坐标从零起，右、下边界不含在内。空格的 `bbox` 为 `null`。
+- `review` 列出空格、面积小于非空格中位数 0.35 倍或大于 2.75 倍的格子，以及最外侧一行或一列有有效像素的边。`--allow-edge` 可重复使用，允许的边仍在 `edges` 里计数。用 `row`、`column` 回原画复查，也要在去底、缩放和合成后看一次。不同景别、杂点或故意出框都会触发提示。
+- 不写 `-o` 就把 JSON 打到标准输出。指定文件时只新建。运行成功代表读图和统计完成，`review_count` 是建议复看的格数。脚本不判断表演、身份或连续性。
+
+道具路径、空间机位和动态排字另见 [《末班》试拍代码](../examples/motion/README.md)。它们可以单独用，建项目和审片都不调用这些工具。
+
 ## 复现仓库示例
 
 从源码克隆后手动生成，发布包已带页面。第二张表只带镜头笔记，不包含外部作品。
@@ -68,4 +87,5 @@ python -m unittest discover -s tests -v
 
 - [letters.py](../letters.py) 负责命令、建目录、时间解析和页面生成。[模板](../templates) 控制新项目的初始文件。
 - [review.html.in](../tools/review.html.in) 只读嵌入的 JSON，在本地选片、定位、写信与导出。生成后的 HTML 是快照。改表请重新生成。
+- [试拍指南](../templates/production.md) 随 `init` 复制。独立的 [原画测试](../tests/test_cels.py) 在没有 Pillow 时跳过。[镜头测试](../examples/motion/test.cjs) 在 Node.js 中验证参数，构图与成片另行放映。
 - [tests](../tests) 验证建轮、时间、表格和页面边界。[《末班》重绘脚本](../examples/ferry/render.py) 独立于工具运行，使用方法见 [拍完回信](../examples/ferry/03-return.md)。

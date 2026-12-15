@@ -24,6 +24,9 @@ class ProjectTests(unittest.TestCase):
     def test_rounds_preserve_correspondence(self):
         first = letters.init(self.root)
         self.assertEqual(first.name, "r001")
+        guide = self.root / "production.md"
+        self.assertEqual(guide.read_bytes(), (letters.TEMPLATES / guide.name).read_bytes())
+        guide.write_text("project notes", encoding="utf-8")
         reply = first / "02-reply.md"
         reply.write_text("keep", encoding="utf-8")
         with self.assertRaises(FileExistsError):
@@ -31,6 +34,7 @@ class ProjectTests(unittest.TestCase):
         (first.parent / "r010").mkdir()
         latest = letters.new_round(self.root)
         self.assertEqual(latest.name, "r011")
+        self.assertEqual(guide.read_text(encoding="utf-8"), "project notes")
         self.assertNotEqual((latest / reply.name).read_text(encoding="utf-8"), "keep")
         self.assertEqual(reply.read_text(), "keep")
         with self.assertRaisesRegex(ValueError, "empty"):
